@@ -76,7 +76,7 @@ section{position:relative}
 .nav-links a:not(.btn){color:rgba(244,240,232,.78);text-decoration:none;font:500 15px/1 var(--body)}
 .nav-links a:not(.btn):hover{color:var(--sabbia)}
 .nav .btn{min-height:42px;padding:0 20px;font-size:15px}
-@media (max-width:860px){.nav-links a:not(.btn){display:none}}
+@media (max-width:860px){.nav-links a:not(.btn):not(.nav-login){display:none}.nav-links{gap:18px}}
 
 /* hero */
 .hero{background:var(--ink);color:var(--sabbia);overflow:hidden;min-height:100vh;min-height:100svh;display:flex;align-items:center}
@@ -333,6 +333,7 @@ footer{background:var(--ink);color:rgba(244,240,232,.66);padding:70px 0 40px;fon
       <a href="#come-funziona">Come funziona</a>
       <a href="#uscite">Cosa ottieni</a>
       <a href="#investitori">Investitori</a>
+      <a class="nav-login" href="https://staging.sedimo.it" rel="noopener">Accedi</a>
       <a class="btn btn-p" href="#lista">Lista d'attesa</a>
     </nav>
   </div>
@@ -592,6 +593,7 @@ footer{background:var(--ink);color:rgba(244,240,232,.66);padding:70px 0 40px;fon
       <div><h4>Sedimo</h4><ul>
         <li><a href="#lista">Lista d'attesa</a></li>
         <li><a href="#investitori">Investitori</a></li>
+        <li><a href="https://staging.sedimo.it" rel="noopener">Accedi all'app (pilota)</a></li>
         <li><a href="privacy.html">Privacy</a></li>
       </ul></div>
     </div>
