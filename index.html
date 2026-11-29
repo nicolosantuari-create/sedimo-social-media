@@ -252,6 +252,8 @@ section{position:relative}
 .f{display:grid;gap:7px;margin-bottom:18px}
 .f label,.f .lbl{font:600 14px/1.2 var(--body);color:var(--ink)}
 .f .opt{font-weight:400;color:var(--muted)}
+.f-note{margin:-6px 0 6px;font:400 13.5px/1.35 var(--body);color:var(--muted)}
+.inv .f-note{color:rgba(244,240,232,.6)}
 .f input,.f select,.f textarea{width:100%;font:400 16px/1.4 var(--body);color:var(--ink);background:#FBF9F5;border:1px solid var(--pietra);border-radius:10px;padding:13px 14px;transition:border-color .2s,box-shadow .2s;appearance:none;-webkit-appearance:none}
 .f select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2316202A' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px;padding-right:38px}
 .f textarea{min-height:96px;resize:vertical}
@@ -504,7 +506,11 @@ footer{background:var(--ink);color:rgba(244,240,232,.66);padding:70px 0 40px;fon
         <div class="f"><label for="w-nome">Nome</label><input id="w-nome" name="nome" autocomplete="given-name" required maxlength="80"></div>
         <div class="f"><label for="w-cognome">Cognome</label><input id="w-cognome" name="cognome" autocomplete="family-name" required maxlength="80"></div>
       </div>
-      <div class="f"><label for="w-email">Email</label><input id="w-email" name="email" type="email" autocomplete="email" required maxlength="160"></div>
+      <div class="f-row" data-contact>
+        <div class="f"><label for="w-email">Email</label><input id="w-email" name="email" type="email" autocomplete="email" maxlength="160"></div>
+        <div class="f"><label for="w-tel">Telefono</label><input id="w-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="30"></div>
+      </div>
+      <p class="f-note">Basta uno dei due: email o telefono.</p>
       <div class="f-row">
         <div class="f"><label for="w-prof">Professione</label>
           <select id="w-prof" name="professione" required>
@@ -546,7 +552,11 @@ footer{background:var(--ink);color:rgba(244,240,232,.66);padding:70px 0 40px;fon
         <div class="f"><label for="i-nome">Nome</label><input id="i-nome" name="nome" autocomplete="given-name" required maxlength="80"></div>
         <div class="f"><label for="i-cognome">Cognome</label><input id="i-cognome" name="cognome" autocomplete="family-name" required maxlength="80"></div>
       </div>
-      <div class="f"><label for="i-email">Email</label><input id="i-email" name="email" type="email" autocomplete="email" required maxlength="160"></div>
+      <div class="f-row" data-contact>
+        <div class="f"><label for="i-email">Email</label><input id="i-email" name="email" type="email" autocomplete="email" maxlength="160"></div>
+        <div class="f"><label for="i-tel">Telefono</label><input id="i-tel" name="telefono" type="tel" inputmode="tel" autocomplete="tel" maxlength="30"></div>
+      </div>
+      <p class="f-note">Basta uno dei due: email o telefono.</p>
       <div class="f-row">
         <div class="f"><label for="i-prof">Profilo</label>
           <select id="i-prof" name="profilo" required>
@@ -674,11 +684,15 @@ if("IntersectionObserver" in window){
 /* ---------- forms ---------- */
 [].forEach.call(document.querySelectorAll("form[data-form]"),function(f){
   var err=f.querySelector(".err"),btn=f.querySelector("button[type=submit]");
-  f.addEventListener("input",function(e){if(e.target.getAttribute("aria-invalid"))e.target.removeAttribute("aria-invalid")});
+  f.addEventListener("input",function(e){if(e.target.getAttribute("aria-invalid"))e.target.removeAttribute("aria-invalid");var c=e.target.closest("[data-contact]");if(c)[].forEach.call(c.querySelectorAll("[aria-invalid]"),function(x){x.removeAttribute("aria-invalid")})});
   f.addEventListener("submit",function(e){
     e.preventDefault();err.textContent="";
     var bad=[].filter.call(f.querySelectorAll("[required]"),function(el){var ok=el.type==="checkbox"?el.checked:el.value.trim()!==""&&(el.type!=="email"||/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(el.value.trim()));if(!ok)el.setAttribute("aria-invalid","true");return!ok});
-    if(bad.length){var first=bad[0];err.textContent=first.type==="checkbox"?"Per continuare serve il consenso all'informativa privacy.":first.type==="email"&&first.value?"Controlla l'indirizzo email.":"Compila i campi obbligatori.";first.focus();return}
+    if(bad.length){var first=bad[0];err.textContent=first.type==="checkbox"?"Per continuare serve il consenso all'informativa privacy.":"Compila i campi obbligatori.";first.focus();return}
+    var em=f.querySelector("[name=email]"),tel=f.querySelector("[name=telefono]"),ev=em.value.trim(),tv=tel.value.trim(),td=tv.replace(/[\s().\/-]/g,"");
+    if(!ev&&!tv){em.setAttribute("aria-invalid","true");tel.setAttribute("aria-invalid","true");err.textContent="Inserisci almeno un recapito: email o telefono.";em.focus();return}
+    if(ev&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(ev)){em.setAttribute("aria-invalid","true");err.textContent="Controlla l'indirizzo email.";em.focus();return}
+    if(tv&&!/^\+?\d{6,15}$/.test(td)){tel.setAttribute("aria-invalid","true");err.textContent="Controlla il numero di telefono.";tel.focus();return}
     if(!ENDPOINT){err.textContent="Il modulo si attiva a breve. Intanto scrivici in DM su Instagram: @sedimo_ai_labs.";return}
     var fd=new FormData(f);fd.append("form",f.dataset.form);fd.append("page",location.href);
     btn.disabled=true;var lbl=btn.textContent;btn.textContent="Invio in corso";
